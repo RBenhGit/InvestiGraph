@@ -11,12 +11,12 @@ Two behaviors are deliberately NOT a literal transliteration:
 - Errors are raised as typed exceptions (`InvalidHistoryInput`, `ValuationNotFound`,
   or a plain `OSError`/`ValueError` for I/O and parse failures) instead of returned
   as a `{ ok, error }` result. This matches the rest of InvestiGraph's own
-  convention (see `investigraph.sources.base`'s `TickerNotFound`, `SourceUnavailable`,
+  convention (see `marketcore.sources.base`'s `TickerNotFound`, `SourceUnavailable`,
   etc., and how `web/app.py` catches them) rather than reproducing a TypeScript
   idiom in a codebase that already has its own idiomatic error handling.
 - Writes go through an atomic temp-file + `os.replace` (see `write_history_file`)
   instead of writing the target file directly, reusing the pattern already
-  established by `investigraph.cache.store.TemplateCache.put`. The original wrote
+  established by `marketcore.cache.store.TemplateCache.put`. The original wrote
   directly and could truncate history.json on a crash mid-write.
 
 Everything else -- file path resolution and precedence, the legacy-history merge on

@@ -11,7 +11,7 @@ from matplotlib.figure import Figure
 
 from investigraph.charts.base import render_or_no_data
 from investigraph.charts.registry import get_chart_set
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.models import CompanyFundamentals, Period
 
 _GRID_COLUMNS = 2
 _CARD_FIGSIZE = (5, 3.2)

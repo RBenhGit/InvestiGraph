@@ -2,11 +2,11 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from investigraph.sources.yahoo_consensus.models import (
+from marketcore.sources.yahoo_consensus.models import (
     AnalystConsensus,
     AnalystPriceTarget,
 )
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

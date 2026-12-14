@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from investigraph import chart_support, config
-from investigraph.cache.store import TemplateCache
+from marketcore.cache.store import TemplateCache
 from investigraph.charts.catalog import get_chart
 from investigraph.charts.registry import (
     CUSTOM_CHART_SET_PREFIX,
@@ -13,31 +13,31 @@ from investigraph.charts.registry import (
     register_chart_set,
 )
 from investigraph.dashboard.render import write_output
-from investigraph.sources.base import (
+from marketcore.sources.base import (
     Capability,
     MissingCredentials,
     SourceUnavailable,
     TickerNotFound,
     UnsupportedPeriod,
 )
-from investigraph.sources.commission import (
+from investigraph.commission import (
     capability_module_path,
     commission,
     is_degenerate,
     write_capability_module,
 )
-from investigraph.sources.fx_rate.adapter import attach_fx_series
-from investigraph.sources.market import is_valid_ticker, market_of, normalize_ticker
-from investigraph.sources.ttm import build_ttm_fundamentals
-from investigraph.sources.ranges import RANGES
-from investigraph.sources.registry import (
+from marketcore.sources.fx_rate.adapter import attach_fx_series
+from marketcore.sources.market import is_valid_ticker, market_of, normalize_ticker
+from marketcore.sources.ttm import build_ttm_fundamentals
+from marketcore.sources.ranges import RANGES
+from marketcore.sources.registry import (
     get_capability,
     get_source,
     registered_sources,
 )
-from investigraph.sources.validation import check_request, require_supported_period
-from investigraph.sources.verify import reconcile
-from investigraph.template.models import CompanyFundamentals, Market, Period
+from marketcore.sources.validation import check_request, require_supported_period
+from marketcore.sources.verify import reconcile
+from marketcore.template.models import CompanyFundamentals, Market, Period
 from investigraph.web.history_service import (
     HistoryError,
     create_valuation,

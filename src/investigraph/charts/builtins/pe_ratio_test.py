@@ -12,7 +12,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.pe_ratio import PERatioChart
-from investigraph.template.models import (
+from marketcore.template.models import (
     Currency,
     MetricSeries,
     Money,

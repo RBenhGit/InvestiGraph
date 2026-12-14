@@ -19,7 +19,7 @@ from investigraph.charts.builtins._test_helpers import (
     unavailable_series,
 )
 from investigraph.charts.builtins.revenue import RevenueChart
-from investigraph.template.models import Currency
+from marketcore.template.models import Currency
 
 
 def test_renders_chart_when_metric_available():

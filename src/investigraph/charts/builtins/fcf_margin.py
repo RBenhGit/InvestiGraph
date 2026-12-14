@@ -1,8 +1,8 @@
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import draw_no_data, render_percentage_line
-from investigraph.template.derived import FCF_MARGIN, resolve
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.derived import FCF_MARGIN, resolve
+from marketcore.template.models import CompanyFundamentals, Period
 
 
 class FCFMarginChart:

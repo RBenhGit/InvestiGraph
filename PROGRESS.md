@@ -599,6 +599,18 @@ preserved intact on `main`.
         unrelated test constant (`_QLTU_ROWS`); caught by lint, restored, and the removed-lines
         diff is now only the three old tests.
 
+## marketcore extraction (2026-12-14)
+
+- Moved `sources/`, `template/` and `cache/` into `packages/marketcore/` (a uv workspace
+  member) and rewrote imports from `investigraph.<pkg>` to `marketcore.<pkg>`. No behaviour
+  change: 641 pytest passing, ruff clean, `marketcore` builds as its own wheel.
+- `sources/commission.py` stays in investigraph (`investigraph/commission.py`) because it reads
+  the chart catalog. The one TTM test that renders a real chart moved to
+  `charts/ttm_render_test.py`, so marketcore's tests never import investigraph.
+- Cache directories are unchanged (`.cache/investigraph/...`), so existing caches still hit.
+- Next: growth-fund-10, Stock Simplifier and financial_to_exel move onto marketcore one at a
+  time; marketcore gets its own repository once a second tool uses it.
+
 ## Open items carried from Phase 0
 
 - **Node version — resolved.** Eps_Evaluation's README claimed vitest needs Node ≥20.12; the

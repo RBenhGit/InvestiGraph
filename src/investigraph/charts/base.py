@@ -2,7 +2,7 @@ from typing import Protocol
 
 from matplotlib.axes import Axes
 
-from investigraph.template.models import CompanyFundamentals, Currency, Money, Period
+from marketcore.template.models import CompanyFundamentals, Currency, Money, Period
 
 
 class Chart(Protocol):

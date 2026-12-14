@@ -29,17 +29,17 @@ from datetime import UTC, datetime
 from typing import Any
 
 from investigraph import config
-from investigraph.sources.base import (
+from marketcore.sources.base import (
     MissingCredentials,
     SourceUnavailable,
     TickerNotFound,
     UnsupportedPeriod,
 )
-from investigraph.sources.fx_rate.adapter import fetch_fx_rate
-from investigraph.sources.market import is_valid_ticker, normalize_ticker
-from investigraph.sources.yahoo_consensus.adapter import fetch_analyst_consensus
-from investigraph.sources.yahoo_consensus.models import AnalystConsensus
-from investigraph.template.models import CompanyFundamentals, Currency, Money, Period
+from marketcore.sources.fx_rate.adapter import fetch_fx_rate
+from marketcore.sources.market import is_valid_ticker, normalize_ticker
+from marketcore.sources.yahoo_consensus.adapter import fetch_analyst_consensus
+from marketcore.sources.yahoo_consensus.models import AnalystConsensus
+from marketcore.template.models import CompanyFundamentals, Currency, Money, Period
 from investigraph.valuation.growth import (
     calculate_ttm_eps_growth_percent,
     historical_1y_growth_percent,

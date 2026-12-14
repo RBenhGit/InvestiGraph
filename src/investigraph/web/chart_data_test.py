@@ -6,7 +6,7 @@ import pytest
 
 from investigraph.charts.catalog import available_charts, get_chart
 from investigraph.charts.registry import register_chart_set
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

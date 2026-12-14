@@ -9,7 +9,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.price import PriceChart
-from investigraph.template.models import Currency
+from marketcore.template.models import Currency
 
 
 def test_declares_price_as_required():

@@ -46,9 +46,9 @@ from dataclasses import dataclass
 from datetime import date as date_
 from typing import Literal
 
-from investigraph.sources.yahoo_consensus.models import AnalystConsensus
-from investigraph.template.models import CompanyFundamentals, Currency, Money, Point
-from investigraph.template.trailing import ttm_series
+from marketcore.sources.yahoo_consensus.models import AnalystConsensus
+from marketcore.template.models import CompanyFundamentals, Currency, Money, Point
+from marketcore.template.trailing import ttm_series
 
 # Same threshold as the original `detectStaleTtmEps` (calibrated live: two healthy
 # tickers showed 0.04%-1.5% divergence, a confirmed-stale one showed 7.3%).

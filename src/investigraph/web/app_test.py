@@ -9,9 +9,9 @@ import pytest
 
 from investigraph.charts.catalog import get_chart
 from investigraph.charts.registry import register_chart_set
-from investigraph.sources.base import MissingCredentials, TickerNotFound
+from marketcore.sources.base import MissingCredentials, TickerNotFound
 from investigraph.web.chart_set_store import ChartSetStore
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,
@@ -246,8 +246,8 @@ def test_render_rejects_a_chart_whose_own_period_the_source_does_not_declare(cli
     # requested chart's own declared period rather than a request-wide one.
     # "margins" declares Period.QUARTERLY; a source declaring only ANNUAL
     # must still be rejected before any fetch is attempted.
-    from investigraph.sources.base import Capability
-    from investigraph.template.models import Market
+    from marketcore.sources.base import Capability
+    from marketcore.template.models import Market
 
     stub_capability = Capability(
         markets={Market.US, Market.TASE},

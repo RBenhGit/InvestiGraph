@@ -12,17 +12,17 @@ from investigraph.charts.registry import (
     registered_chart_sets,
 )
 from investigraph.dashboard.render import render_html
-from investigraph.sources.base import (
+from marketcore.sources.base import (
     MissingCredentials,
     SourceUnavailable,
     TickerNotFound,
     UnsupportedPeriod,
 )
-from investigraph.sources.currency import AGOROT_CODE
-from investigraph.sources.market import is_valid_ticker, normalize_ticker
-from investigraph.sources.registry import get_source, registered_sources
-from investigraph.sources.validation import require_supported_period
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.sources.currency import AGOROT_CODE
+from marketcore.sources.market import is_valid_ticker, normalize_ticker
+from marketcore.sources.registry import get_source, registered_sources
+from marketcore.sources.validation import require_supported_period
+from marketcore.template.models import CompanyFundamentals, Period
 from investigraph.web.chart_data import ChartDataResponse, build_chart_specs
 from investigraph.web.chart_set_store import ChartSetStore
 from investigraph.web.history_service import (

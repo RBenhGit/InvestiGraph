@@ -3,8 +3,8 @@ from datetime import date
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import draw_no_data, render_ratio_line
-from investigraph.template.derived import BOOK_VALUE_PER_SHARE, resolve
-from investigraph.template.models import CompanyFundamentals, Period, Point
+from marketcore.template.derived import BOOK_VALUE_PER_SHARE, resolve
+from marketcore.template.models import CompanyFundamentals, Period, Point
 
 
 class ValuationChart:

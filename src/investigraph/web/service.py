@@ -8,15 +8,15 @@ private code, by design.
 
 from datetime import date
 
-from investigraph.cache.store import TemplateCache
+from marketcore.cache.store import TemplateCache
 from investigraph.charts.base import Chart
-from investigraph.sources.base import SourceUnavailable
-from investigraph.sources.fx_rate.adapter import attach_fx_series
-from investigraph.sources.market import market_of
-from investigraph.sources.registry import get_source
-from investigraph.sources.ttm import build_ttm_fundamentals
-from investigraph.sources.validation import check_request
-from investigraph.template.models import CompanyFundamentals, Market, Period
+from marketcore.sources.base import SourceUnavailable
+from marketcore.sources.fx_rate.adapter import attach_fx_series
+from marketcore.sources.market import market_of
+from marketcore.sources.registry import get_source
+from marketcore.sources.ttm import build_ttm_fundamentals
+from marketcore.sources.validation import check_request
+from marketcore.template.models import CompanyFundamentals, Market, Period
 
 
 def _fetch_cached(

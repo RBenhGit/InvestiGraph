@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from investigraph.charts.base import currency_label, currency_symbol
 from investigraph.charts.fit import fit_exponential, fit_linear
 from investigraph.charts.registry import get_chart_set
-from investigraph.template.derived import (
+from marketcore.template.derived import (
     BOOK_VALUE_PER_SHARE,
     CURRENT_RATIO,
     DEBT_TO_EQUITY,
@@ -38,8 +38,8 @@ from investigraph.template.derived import (
     DerivedMetric,
     resolve,
 )
-from investigraph.template.models import CompanyFundamentals, Period, Point
-from investigraph.template.trailing import (
+from marketcore.template.models import CompanyFundamentals, Period, Point
+from marketcore.template.trailing import (
     DIVIDEND_YIELD_TTM,
     MARKET_CAP,
     pe_ratio_metric,

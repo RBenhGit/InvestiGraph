@@ -11,7 +11,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.debt_leverage import DebtLeverageChart
-from investigraph.template.models import Currency, MetricSeries, Money, Point, Unit
+from marketcore.template.models import Currency, MetricSeries, Money, Point, Unit
 
 
 def test_declares_total_debt_and_equity_as_required():

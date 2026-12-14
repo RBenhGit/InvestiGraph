@@ -4,8 +4,8 @@ from investigraph.chart_support import (
     supported_by,
 )
 from investigraph.charts.catalog import available_charts
-from investigraph.sources.base import Capability
-from investigraph.template.models import Market, Period
+from marketcore.sources.base import Capability
+from marketcore.template.models import Market, Period
 
 
 class _StubChart:
