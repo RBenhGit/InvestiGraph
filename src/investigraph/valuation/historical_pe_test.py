@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

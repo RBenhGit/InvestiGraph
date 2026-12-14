@@ -3,8 +3,8 @@ import math
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import draw_no_data, render_ratio_line
-from investigraph.template.models import CompanyFundamentals, Period
-from investigraph.template.trailing import pe_ratio_metric, resolve_trailing
+from marketcore.template.models import CompanyFundamentals, Period
+from marketcore.template.trailing import pe_ratio_metric, resolve_trailing
 
 
 class PERatioChart:

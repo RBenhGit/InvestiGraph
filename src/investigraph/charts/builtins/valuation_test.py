@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 from investigraph.charts.builtins._test_helpers import fundamentals_with
 from investigraph.charts.builtins.valuation import ValuationChart
-from investigraph.template.models import Currency, MetricSeries, Money, Point, Unit
+from marketcore.template.models import Currency, MetricSeries, Money, Point, Unit
 
 
 def _price_series(

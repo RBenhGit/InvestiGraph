@@ -33,8 +33,8 @@ from __future__ import annotations
 
 import math
 
-from investigraph.template.models import CompanyFundamentals, Money, Period, Point
-from investigraph.template.trailing import ttm_series
+from marketcore.template.models import CompanyFundamentals, Money, Period, Point
+from marketcore.template.trailing import ttm_series
 
 # calculateTtmEpsGrowthPercent needs 8 consecutive quarters (4 for the current TTM
 # window, 4 more for the year-ago window) — see that function's docstring for why a

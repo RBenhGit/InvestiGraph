@@ -1,8 +1,8 @@
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import draw_no_data, render_percentage_line
-from investigraph.template.models import CompanyFundamentals, Period
-from investigraph.template.trailing import DIVIDEND_YIELD_TTM, resolve_trailing
+from marketcore.template.models import CompanyFundamentals, Period
+from marketcore.template.trailing import DIVIDEND_YIELD_TTM, resolve_trailing
 
 
 class DividendYieldChart:

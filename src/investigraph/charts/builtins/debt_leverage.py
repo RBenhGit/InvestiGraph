@@ -1,8 +1,8 @@
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import draw_no_data, render_ratio_line
-from investigraph.template.derived import DEBT_TO_EQUITY, resolve
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.derived import DEBT_TO_EQUITY, resolve
+from marketcore.template.models import CompanyFundamentals, Period
 
 
 class DebtLeverageChart:

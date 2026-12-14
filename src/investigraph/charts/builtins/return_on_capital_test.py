@@ -11,7 +11,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.return_on_capital import ReturnOnCapitalChart
-from investigraph.template.models import Currency, MetricSeries, Money, Point, Unit
+from marketcore.template.models import Currency, MetricSeries, Money, Point, Unit
 
 
 def test_declares_all_seven_roic_roce_inputs_as_required():

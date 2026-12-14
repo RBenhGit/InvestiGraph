@@ -1,0 +1,19 @@
+[project]
+name = "marketcore"
+version = "0.1.0"
+description = "Shared market-data layer (US + TASE): source adapters, canonical fundamentals model, disk cache"
+authors = [
+    { name = "Ran Benur", email = "ran@benhur.co" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=3.0.3",
+    "pydantic>=2.13.4",
+    "python-dotenv>=1.2.2",
+    "requests>=2.34.2",
+    "yfinance>=1.5.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.29,<0.12.0"]
+build-backend = "uv_build"

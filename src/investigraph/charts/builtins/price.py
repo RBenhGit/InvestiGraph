@@ -2,7 +2,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import currency_symbol
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.models import CompanyFundamentals, Period
 
 _SMA_WINDOWS = (50, 150, 200)
 

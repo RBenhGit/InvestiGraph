@@ -28,7 +28,7 @@ from __future__ import annotations
 import bisect
 from dataclasses import dataclass
 
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Money,

@@ -12,7 +12,7 @@ from investigraph.charts.builtins._test_helpers import (
     ratio_series,
 )
 from investigraph.charts.builtins.dividend_yield import DividendYieldChart
-from investigraph.template.models import (
+from marketcore.template.models import (
     Currency,
     MetricSeries,
     Money,

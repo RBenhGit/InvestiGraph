@@ -1,7 +1,7 @@
 from matplotlib.axes import Axes
 
 from investigraph.charts.base import render_money_bar
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.models import CompanyFundamentals, Period
 
 
 class FreeCashFlowChart:

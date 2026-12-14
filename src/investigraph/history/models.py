@@ -69,7 +69,7 @@ class InvalidHistoryInput(Exception):
     E.g. a blank ticker on save, or a blank id on delete. Mirrors the original's
     `HistoryError` of type `INVALID_INPUT`, adapted to this codebase's convention of
     raising typed exceptions rather than returning a `{ ok, error }` result (see
-    `investigraph.sources.base`'s `TickerNotFound`/`SourceUnavailable`/etc.).
+    `marketcore.sources.base`'s `TickerNotFound`/`SourceUnavailable`/etc.).
     """
 
 

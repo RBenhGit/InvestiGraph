@@ -11,7 +11,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.ratios import RatiosChart
-from investigraph.template.models import Currency, MetricSeries, Money, Point, Unit
+from marketcore.template.models import Currency, MetricSeries, Money, Point, Unit
 
 
 def test_declares_current_asset_and_liability_metrics_as_required():

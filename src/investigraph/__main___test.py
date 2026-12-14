@@ -4,9 +4,9 @@ from unittest.mock import patch
 import pytest
 
 from investigraph.__main__ import main
-from investigraph.sources.base import Capability, MissingCredentials, TickerNotFound
-from investigraph.sources.commission import CommissionCertificate, SampleResult
-from investigraph.template.models import (
+from marketcore.sources.base import Capability, MissingCredentials, TickerNotFound
+from investigraph.commission import CommissionCertificate, SampleResult
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

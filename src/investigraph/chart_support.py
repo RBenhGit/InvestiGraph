@@ -5,8 +5,8 @@ neither package has to import the other — `charts/` stays display-only and
 
 from investigraph.charts.base import Chart
 from investigraph.charts.catalog import available_charts
-from investigraph.sources.base import Capability
-from investigraph.sources.registry import get_capability, registered_sources
+from marketcore.sources.base import Capability
+from marketcore.sources.registry import get_capability, registered_sources
 
 
 def supported_by(chart: Chart) -> frozenset[str]:

@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 import pytest
 
-from investigraph.sources.base import Capability, SourceUnavailable, TickerNotFound
-from investigraph.template.models import (
+from marketcore.sources.base import Capability, SourceUnavailable, TickerNotFound
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

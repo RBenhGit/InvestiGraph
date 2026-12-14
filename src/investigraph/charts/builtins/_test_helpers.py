@@ -1,6 +1,6 @@
 from datetime import date
 
-from investigraph.template.models import (
+from marketcore.template.models import (
     CompanyFundamentals,
     Currency,
     Market,

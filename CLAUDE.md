@@ -9,6 +9,14 @@
 - Format: `uv run ruff format`
 - Run locally: `uv run python -m investigraph.web --port 8000`
 
+## Layout
+
+- `packages/marketcore/` is the shared market-data layer (`sources/`, `template/`, `cache/`),
+  a uv workspace member that Ran's other tools will import too. Paths below such as
+  `sources/fx_rate/` or `template/models.py` live under `packages/marketcore/src/marketcore/`.
+- marketcore must never import from `investigraph`; display code (charts, dashboard, web,
+  valuation, history) stays in `src/investigraph/`.
+
 ## Principles
 
 ### 0. Think before coding

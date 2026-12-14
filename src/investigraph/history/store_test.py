@@ -263,7 +263,7 @@ def test_read_history_file_returns_empty_list_for_non_array_json(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Atomic writes -- reusing investigraph.cache.store.TemplateCache's pattern.
+# Atomic writes -- reusing marketcore.cache.store.TemplateCache's pattern.
 # ---------------------------------------------------------------------------
 
 

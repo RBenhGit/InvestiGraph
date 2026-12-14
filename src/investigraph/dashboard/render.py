@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from jinja2 import BaseLoader, Environment
 
 from investigraph.dashboard.layout import render_chart_cards, render_grid_figure
-from investigraph.template.models import CompanyFundamentals, Period
+from marketcore.template.models import CompanyFundamentals, Period
 
 _PAGE_TEMPLATE = """<!doctype html>
 <html>

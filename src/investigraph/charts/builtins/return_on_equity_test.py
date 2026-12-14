@@ -11,7 +11,7 @@ from investigraph.charts.builtins._test_helpers import (
     money_series,
 )
 from investigraph.charts.builtins.return_on_equity import ReturnOnEquityChart
-from investigraph.template.models import (
+from marketcore.template.models import (
     Currency,
     MetricSeries,
     Money,
