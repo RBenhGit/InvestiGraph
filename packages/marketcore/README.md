@@ -23,3 +23,11 @@ uv add "marketcore @ git+https://github.com/RBenhGit/InvestiGraph#subdirectory=p
 ```
 
 Credentials come from the environment or a local `.env`: `TWELVEDATA_API_KEY`.
+
+## Metrics kept for other tools
+
+The `twelvedata` adapter also returns `operating_income`, `pretax_income`,
+`operating_cash_flow` and `long_term_debt`. No InvestiGraph chart reads them; they are
+the raw lines growth-fund-10's screen needs (it applies its own fallback, operating income,
+else pretax income, else EBITDA). A gap in one marks the series unavailable without adding
+a "Source limits" note to InvestiGraph's page.

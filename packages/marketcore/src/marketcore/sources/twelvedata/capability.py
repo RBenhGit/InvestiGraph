@@ -44,5 +44,9 @@ CAPABILITY = Capability(
         "total_debt",
         "total_current_assets",
         "total_current_liabilities",
+        "operating_income",
+        "pretax_income",
+        "operating_cash_flow",
+        "long_term_debt",
     },
 )
