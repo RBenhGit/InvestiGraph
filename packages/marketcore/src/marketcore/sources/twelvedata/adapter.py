@@ -162,6 +162,34 @@ class TwelveDataAdapter:
         series["ebit"] = _income_series(
             income_statement, "ebit", financial_currency, "ebit", source_limits
         )
+        # Raw reported lines, with no fallback between them: a consumer that wants
+        # "operating income, else pretax, else EBITDA" (growth-fund-10's screen) picks
+        # its own chain, rather than this adapter guessing one for every chart. No chart
+        # here reads these four, so a gap in them adds no "Source limits" note.
+        series["operating_income"] = _income_series(
+            income_statement,
+            "operating_income",
+            financial_currency,
+            "operating_income",
+            source_limits,
+            note_if_missing=False,
+        )
+        series["pretax_income"] = _income_series(
+            income_statement,
+            "pretax_income",
+            financial_currency,
+            "pretax_income",
+            source_limits,
+            note_if_missing=False,
+        )
+        series["operating_cash_flow"] = _income_series(
+            cashflow_statement,
+            ("operating_activities", "operating_cash_flow"),
+            financial_currency,
+            "operating_cash_flow",
+            source_limits,
+            note_if_missing=False,
+        )
 
         balance_sheet_statement = balance_sheet_json.get("balance_sheet", [])
         series["total_assets"] = _income_series(
@@ -208,6 +236,14 @@ class TwelveDataAdapter:
         )
         series["total_debt"] = _total_debt_series(
             balance_sheet_statement, financial_currency, source_limits
+        )
+        series["long_term_debt"] = _income_series(
+            balance_sheet_statement,
+            ("liabilities", "non_current_liabilities", "long_term_debt"),
+            financial_currency,
+            "long_term_debt",
+            source_limits,
+            note_if_missing=False,
         )
 
         return CompanyFundamentals(
@@ -378,9 +414,14 @@ def _income_series(
     metric_id: str,
     source_limits: list[str],
     absolute: bool = False,
+    note_if_missing: bool = True,
 ) -> MetricSeries:
+    """`note_if_missing=False` is for metrics no InvestiGraph chart reads (they exist for
+    other marketcore users): a gap there still marks the series unavailable, but adds no
+    line to the page's "Source limits" list, where it would only be noise.
+    """
     if currency is None:
-        return _unavailable(metric_id, source_limits)
+        return _unavailable(metric_id, source_limits if note_if_missing else [])
 
     points = []
     for row in reversed(income_statement):
@@ -400,7 +441,7 @@ def _income_series(
             )
         )
     if not points:
-        return _unavailable(metric_id, source_limits)
+        return _unavailable(metric_id, source_limits if note_if_missing else [])
     return MetricSeries(metric_id=metric_id, points=points, available=True)
 
 

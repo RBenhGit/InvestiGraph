@@ -17,6 +17,7 @@ from marketcore.sources.twelvedata.adapter import (
     _price_series,
 )
 from marketcore.template.models import Currency, Market, Period
+from marketcore.sources.twelvedata.capability import CAPABILITY
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -431,3 +432,50 @@ def test_a_bar_100x_too_high_inside_an_agorot_series_is_rescaled_down():
     assert closes["2010-03-28"] == pytest.approx(238.0)
     assert closes["2010-03-25"] == pytest.approx(239.20)
     assert any("2010-03-28" in limit and "100x" in limit for limit in limits)
+
+
+def test_operating_lines_are_reported_raw_for_a_us_ticker():
+    fundamentals = _fetch_with_fixture("aapl", "AAPL", Market.US, Period.ANNUAL, "5y")
+    raw = _load("aapl")
+    latest_income = raw["income"]["income_statement"][0]
+    latest_cashflow = raw["cashflow"]["cash_flow"][0]
+    latest_balance = raw["balance_sheet"]["balance_sheet"][0]
+
+    # Points run oldest to newest, so the last point is the latest fiscal year.
+    assert fundamentals.series["operating_income"].points[-1].value.value == float(
+        latest_income["operating_income"]
+    )
+    assert fundamentals.series["pretax_income"].points[-1].value.value == float(
+        latest_income["pretax_income"]
+    )
+    assert fundamentals.series["operating_cash_flow"].points[-1].value.value == float(
+        latest_cashflow["operating_activities"]["operating_cash_flow"]
+    )
+    assert fundamentals.series["long_term_debt"].points[-1].value.value == float(
+        latest_balance["liabilities"]["non_current_liabilities"]["long_term_debt"]
+    )
+    assert fundamentals.series["operating_cash_flow"].points[-1].value.currency == (
+        Currency.USD
+    )
+
+
+def test_a_bank_has_no_operating_income_but_keeps_pretax_income():
+    fundamentals = _fetch_with_fixture(
+        "lumi_ta", "LUMI.TA", Market.TASE, Period.ANNUAL, "5y"
+    )
+
+    # No fallback inside the adapter: the consumer picks its own chain.
+    assert not fundamentals.series["operating_income"].available
+    # No chart reads it, so the gap stays off the page's "Source limits" list.
+    assert not any("operating_income" in limit for limit in fundamentals.source_limits)
+    assert fundamentals.series["pretax_income"].available
+    assert fundamentals.series["operating_cash_flow"].available
+    assert fundamentals.series["long_term_debt"].available
+    assert fundamentals.series["pretax_income"].points[-1].value.currency == (
+        Currency.ILS
+    )
+
+
+def test_every_series_the_adapter_returns_is_declared_in_its_capability():
+    fundamentals = _fetch_with_fixture("aapl", "AAPL", Market.US, Period.ANNUAL, "5y")
+    assert set(fundamentals.series) <= CAPABILITY.metrics
