@@ -1,6 +1,7 @@
 """Check the TASE Data Hub setup without printing any key.
 
     python -m marketcore.sources.tase_datahub probe TA-35 TA-125
+    python -m marketcore.sources.tase_datahub tickers 604611 1081124
 
 Prints, for each call: the route, whether it worked, the shape of the answer (field
 names and counts, never the key) and, for components, how many members and the first
@@ -81,6 +82,32 @@ def shape(path: str) -> int:
     return 0
 
 
+def tickers(securities: list[str], refresh: bool) -> int:
+    """Print the Twelve Data and Yahoo tickers for security numbers or ISINs."""
+    from marketcore.sources.tase_datahub.tickers import (
+        TaseTickerError,
+        TaseTickerLookup,
+    )
+
+    try:
+        lookup = TaseTickerLookup()
+        found = lookup.resolve(securities, refresh=refresh)
+    except TaseTickerError as exc:
+        print(f"FAIL: {exc}")
+        return 1
+    except (TaseDataHubError, MissingCredentials) as exc:
+        print(f"FAIL: {exc}")
+        return 2
+    print("built from: " + "; ".join(lookup.sources))
+    for raw, entry in found.items():
+        print(
+            f"{raw}: {entry.symbol}  twelvedata={entry.twelvedata_symbol} "
+            f"exchange={entry.twelvedata_exchange}  yahoo={entry.yahoo_symbol}  "
+            f"({entry.name or '-'}, {entry.found_in})"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m marketcore.sources.tase_datahub")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -88,9 +115,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("indices", nargs="*", default=["TA-35", "TA-125"])
     s = sub.add_parser("shape", help="show field names of one route (no values)")
     s.add_argument("path", help="route, e.g. /api/v2/basic-indices/indices-list")
+    t = sub.add_parser("tickers", help="security number or ISIN -> tickers")
+    t.add_argument("securities", nargs="+")
+    t.add_argument("--refresh", action="store_true", help="ignore the cache")
     args = parser.parse_args(argv)
     if args.command == "probe":
         return probe(args.indices)
+    if args.command == "tickers":
+        return tickers(args.securities, args.refresh)
     return shape(args.path)
 
 

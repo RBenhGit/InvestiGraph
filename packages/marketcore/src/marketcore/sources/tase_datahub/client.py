@@ -24,6 +24,12 @@ Configuration, all optional, read from the environment / central secrets file:
   `{day}` and `{date}` are filled in.
 * `TASE_DATAHUB_AUTH_PREFIX` - text put before the key in the `apikey` header
   (default none; some Data Hub products expect `Apikey `).
+* `TASE_DATAHUB_LANGUAGE` - the `accept-language` header, default `en-US`. In Hebrew
+  (`he-IL`) the hub sends Hebrew symbols, which no price source recognises.
+
+Facts checked against the live hub on 2026-12-17: TA-125 is index 137 and TA-35 is
+142; the components route needs `TradeDate=YYYY-MM-DD` (without it the hub answers
+HTTP 400); component rows carry securityId, isin, securityName and symbol, no weights.
 """
 
 from __future__ import annotations
@@ -31,7 +37,7 @@ from __future__ import annotations
 import os
 import re
 from collections.abc import Iterable, Mapping
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import requests
@@ -47,12 +53,16 @@ from marketcore.sources.tase_datahub.models import (
 DEFAULT_BASE_URL = "https://datawise.tase.co.il"
 DEFAULT_INDICES_PATH = "/api/v2/basic-indices/indices-list"
 DEFAULT_COMPONENTS_PATH = (
-    "/api/v2/basic-indices/index-components-basic?indexId={index_id}"
+    "/api/v2/basic-indices/index-components-basic?indexId={index_id}&TradeDate={date}"
 )
 DEFAULT_UNIVERSES_PATH = "/api/v2/basic-indices/universes-list"
 API_KEY_NAME = "TASE_DATAHUB_API_KEY"
+DEFAULT_LANGUAGE = "en-US"
 
 _TIMEOUT = 30
+# How many earlier days to try when a day has no components (weekend, holiday).
+_MAX_DAYS_BACK = 10
+_ERROR_BODY_CHARS = 300
 
 # Likely field names, compared case-insensitively.
 _INDEX_ID_FIELDS = ("indexId", "indexCode", "indexNumber", "id")
@@ -133,6 +143,49 @@ def _shape(body: Any) -> str:
     return type(body).__name__
 
 
+def last_completed_trading_day(today: date | None = None) -> date:
+    """The weekday before `today` (TASE trades Monday to Friday since January 2026).
+
+    Holidays are not known here; `index_components` steps back over a day that
+    has no data.
+    """
+    day = (today or date.today()) - timedelta(days=1)
+    while day.weekday() >= 5:  # Saturday, Sunday
+        day -= timedelta(days=1)
+    return day
+
+
+def _previous_weekday(day: date) -> date:
+    day -= timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day
+
+
+def _error_detail(response: Any, secret: str | None) -> str:
+    """The hub's own explanation, shortened, with the key removed if it echoed it."""
+    text = ""
+    try:
+        body = response.json()
+        if isinstance(body, dict):
+            for name in ("message", "Message", "error", "title", "detail", "errors"):
+                if body.get(name):
+                    text = str(body[name])
+                    break
+        if not text and body:
+            text = str(body)
+    except Exception:  # noqa: BLE001 - any unreadable body falls back to text
+        text = ""
+    if not text:
+        text = str(getattr(response, "text", "") or "")
+    text = " ".join(text.split())
+    if secret:
+        text = text.replace(secret, "[key]")
+    if len(text) > _ERROR_BODY_CHARS:
+        text = text[:_ERROR_BODY_CHARS] + "..."
+    return f": {text}" if text else ""
+
+
 def _to_float(value: Any) -> float | None:
     if value is None:
         return None
@@ -156,6 +209,7 @@ class TaseDataHubClient:
             base_url or os.environ.get("TASE_DATAHUB_BASE_URL") or DEFAULT_BASE_URL
         ).rstrip("/")
         self._auth_prefix = os.environ.get("TASE_DATAHUB_AUTH_PREFIX", "")
+        self._language = os.environ.get("TASE_DATAHUB_LANGUAGE") or DEFAULT_LANGUAGE
         self._session = session or requests.Session()
 
     # --- HTTP -----------------------------------------------------------------
@@ -173,7 +227,7 @@ class TaseDataHubClient:
         url = f"{self._base_url}{path}"
         headers = {
             "accept": "application/json",
-            "accept-language": "he-IL",
+            "accept-language": self._language,
             "apikey": f"{self._auth_prefix}{self._api_key}",
         }
         try:
@@ -185,12 +239,14 @@ class TaseDataHubClient:
         if response.status_code in (401, 403):
             raise TaseDataHubAuthError(
                 f"TASE Data Hub refused the key (HTTP {response.status_code}) for "
-                f"{path}. Check that {API_KEY_NAME} is the key of the portal app "
-                "that is subscribed to 'Indices - Basic'."
+                f"{path}{_error_detail(response, self._api_key)}. Check that "
+                f"{API_KEY_NAME} is the key of the portal app that is subscribed "
+                "to 'Indices - Basic'."
             )
         if response.status_code != 200:
             raise TaseDataHubError(
                 f"TASE Data Hub returned HTTP {response.status_code} for {path}"
+                f"{_error_detail(response, self._api_key)}"
             )
         try:
             return response.json()
@@ -265,24 +321,36 @@ class TaseDataHubClient:
     def index_components(
         self, index: str | int, as_of: date | None = None
     ) -> IndexComposition:
-        """Current members of an index. Raises on any problem; never returns empty."""
+        """Members of an index on the last completed trading day (or on `as_of`).
+
+        A day with no data (weekend, holiday) steps back one weekday, up to
+        ten times. Raises on any other problem; never returns an empty list.
+        """
         info = self.resolve_index(index)
-        day = as_of or date.today()
-        path = self._path(
-            "TASE_DATAHUB_COMPONENTS_PATH",
-            DEFAULT_COMPONENTS_PATH,
-            index_id=info.index_id,
-            year=day.year,
-            month=day.month,
-            day=day.day,
-            date=day.isoformat(),
-        )
-        body = self.get_json(path)
-        rows = _records(body)
-        if not rows:
+        requested = as_of or last_completed_trading_day()
+        day = requested
+        tried: list[str] = []
+        for _ in range(_MAX_DAYS_BACK):
+            path = self._path(
+                "TASE_DATAHUB_COMPONENTS_PATH",
+                DEFAULT_COMPONENTS_PATH,
+                index_id=info.index_id,
+                year=day.year,
+                month=day.month,
+                day=day.day,
+                date=day.isoformat(),
+            )
+            body = self.get_json(path)
+            rows = _records(body)
+            if rows:
+                break
+            tried.append(day.isoformat())
+            day = _previous_weekday(day)
+        else:
             raise TaseDataHubError(
                 f"TASE Data Hub returned no components for {info.name} "
-                f"({info.index_id}); got {_shape(body)}"
+                f"({info.index_id}) on any of {', '.join(tried)}; "
+                f"last answer was {_shape(body)}"
             )
 
         components = []
@@ -310,7 +378,7 @@ class TaseDataHubClient:
         return IndexComposition(
             index_id=info.index_id,
             index_name=info.name,
-            requested_for=day,
-            trade_date=None if trade_date is None else str(trade_date),
+            requested_for=requested,
+            trade_date=day.isoformat() if trade_date is None else str(trade_date),
             components=components,
         )

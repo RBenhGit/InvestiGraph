@@ -252,3 +252,107 @@ def test_probe_cli_prints_counts_and_never_the_key(capsys):
     assert "TA-125: OK, index 137" in out
     assert "2 members" in out
     assert KEY not in out
+
+
+# --- trade date, language, error text (live hub facts of 2026-12-17) ----------
+
+
+def test_last_completed_trading_day_skips_the_weekend():
+    from marketcore.sources.tase_datahub import last_completed_trading_day
+
+    assert last_completed_trading_day(date(2026, 12, 17)) == date(2026, 12, 16)
+    # Monday -> the Friday before; Sunday and Saturday -> Friday too
+    assert last_completed_trading_day(date(2026, 12, 21)) == date(2026, 12, 18)
+    assert last_completed_trading_day(date(2026, 12, 20)) == date(2026, 12, 18)
+    assert last_completed_trading_day(date(2026, 12, 19)) == date(2026, 12, 18)
+
+
+def test_default_route_sends_trade_date_and_asks_for_english():
+    client, session = _client(_ok())
+    client.index_components("TA-125", as_of=date(2026, 12, 16))
+    url, headers = session.calls[-1]
+    assert url == (
+        "https://datawise.tase.co.il/api/v2/basic-indices/index-components-basic"
+        "?indexId=137&TradeDate=2026-12-16"
+    )
+    assert headers["accept-language"] == "en-US"
+
+
+def test_without_as_of_the_last_completed_weekday_is_asked_for():
+    from marketcore.sources.tase_datahub import last_completed_trading_day
+
+    client, session = _client(_ok())
+    client.index_components("TA-125")
+    expected = last_completed_trading_day().isoformat()
+    assert f"TradeDate={expected}" in session.calls[-1][0]
+
+
+def test_language_is_configurable():
+    with patch.dict(os.environ, {"TASE_DATAHUB_LANGUAGE": "he-IL"}):
+        client, session = _client(_ok())
+        client.indices_list()
+    assert session.calls[0][1]["accept-language"] == "he-IL"
+
+
+def test_a_day_without_data_steps_back_to_the_previous_weekday():
+    empty = FakeResponse(200, {"indexComponents": {"result": []}})
+    client, session = _client(
+        {
+            "indices-list": FakeResponse(200, INDICES),
+            "TradeDate=2026-12-21": empty,  # Monday: a holiday here
+            "TradeDate=2026-12-18": FakeResponse(200, COMPONENTS),  # Friday
+        }
+    )
+    comp = client.index_components("TA-125", as_of=date(2026, 12, 21))
+    assert len(comp.components) == 2
+    assert comp.requested_for == date(2026, 12, 21)
+    dates = [u.split("TradeDate=")[1] for u, _ in session.calls if "TradeDate" in u]
+    assert dates == ["2026-12-21", "2026-12-18"]
+
+
+def test_no_data_on_any_day_fails_and_names_the_days():
+    empty = FakeResponse(200, {"indexComponents": {"result": []}})
+    client, _ = _client(
+        {"indices-list": FakeResponse(200, INDICES), "index-components-basic": empty}
+    )
+    with pytest.raises(TaseDataHubError, match="2026-12-16, 2026-12-15"):
+        client.index_components("TA-125", as_of=date(2026, 12, 16))
+
+
+def test_trade_date_falls_back_to_the_day_used_when_rows_have_none():
+    body = {"result": [{"securityId": 604611, "symbol": "LUMI"}]}
+    client, _ = _client(
+        {
+            "indices-list": FakeResponse(200, INDICES),
+            "index-components-basic": FakeResponse(200, body),
+        }
+    )
+    comp = client.index_components("TA-125", as_of=date(2026, 12, 16))
+    assert comp.trade_day() == date(2026, 12, 16)
+
+
+def test_error_keeps_the_hubs_explanation_but_not_the_key():
+    body = {"message": f"TradeDate must be greater than 1.1.0001 (key {KEY})"}
+    client, _ = _client(
+        {
+            "indices-list": FakeResponse(200, INDICES),
+            "index-components-basic": FakeResponse(400, body),
+        }
+    )
+    with pytest.raises(TaseDataHubError) as info:
+        client.index_components("TA-125", as_of=date(2026, 12, 16))
+    text = str(info.value)
+    assert "HTTP 400" in text
+    assert "TradeDate must be greater than 1.1.0001" in text
+    assert KEY not in text
+
+
+def test_long_or_non_json_error_bodies_are_shortened():
+    class TextResponse(FakeResponse):
+        text = "x" * 5000
+
+    client, _ = _client({"indices-list": TextResponse(502, ValueError("html"))})
+    with pytest.raises(TaseDataHubError) as info:
+        client.indices_list()
+    assert "HTTP 502" in str(info.value)
+    assert len(str(info.value)) < 500
