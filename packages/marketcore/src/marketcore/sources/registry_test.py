@@ -24,7 +24,7 @@ def test_resolves_twelvedata_with_credentials():
 
 def test_twelvedata_without_credentials_raises_missing_credentials():
     with (
-        patch("marketcore.sources.twelvedata.adapter.load_dotenv"),
+        patch("marketcore.sources.twelvedata.adapter.load_secrets"),
         patch.dict("os.environ", {}, clear=True),
     ):
         with pytest.raises(MissingCredentials):

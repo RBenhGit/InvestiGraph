@@ -2,9 +2,9 @@ import os
 from datetime import date
 from pathlib import Path
 
+from marketcore.config import cache_dir as default_cache_dir
 from marketcore.template.models import CompanyFundamentals, Period
 
-_DEFAULT_CACHE_DIR = Path(".cache") / "investigraph"
 
 
 def _key(ticker: str, source: str, period: Period, range: str, as_of: date) -> str:
@@ -19,8 +19,9 @@ class TemplateCache:
     Paid sources are metered, so the display reads cache-first before ever calling an adapter.
     """
 
-    def __init__(self, cache_dir: Path | str = _DEFAULT_CACHE_DIR):
-        self._dir = Path(cache_dir)
+    def __init__(self, cache_dir: Path | str | None = None):
+        # None -> MARKETCORE_CACHE_DIR (central file or env), else .cache/investigraph
+        self._dir = Path(cache_dir) if cache_dir is not None else default_cache_dir()
 
     def _path(
         self, ticker: str, source: str, period: Period, range: str, as_of: date

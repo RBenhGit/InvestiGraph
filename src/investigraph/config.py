@@ -1,8 +1,9 @@
 import os
 
-from dotenv import load_dotenv
+from marketcore.config import load_secrets
 
-load_dotenv()
+# Central keys file first (~/.config/marketcore/.env), then this repo's .env fills gaps.
+load_secrets()
 
 DEFAULT_RANGE = "5y"
 DEFAULT_CHART_SET = "fundamentals"

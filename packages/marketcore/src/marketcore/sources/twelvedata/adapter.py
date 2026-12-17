@@ -3,8 +3,8 @@ import os
 import time
 
 import requests
-from dotenv import load_dotenv
 
+from marketcore.config import env_file_path, load_secrets
 from marketcore.sources.base import (
     Capability,
     MissingCredentials,
@@ -61,10 +61,12 @@ _PRICE_OUTPUTSIZE_BY_RANGE = {
 
 class TwelveDataAdapter:
     def __init__(self, api_key: str | None = None):
-        load_dotenv()
+        load_secrets()
         self._api_key = api_key or os.environ.get("TWELVEDATA_API_KEY")
         if not self._api_key:
-            raise MissingCredentials("TWELVEDATA_API_KEY is not set")
+            raise MissingCredentials(
+                f"TWELVEDATA_API_KEY is not set; add it to {env_file_path()}"
+            )
 
     def capability(self) -> Capability:
         return CAPABILITY

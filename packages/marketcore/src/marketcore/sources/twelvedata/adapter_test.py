@@ -137,7 +137,7 @@ def test_unknown_ticker_raises_ticker_not_found():
 
 def test_missing_api_key_raises_missing_credentials():
     with (
-        patch("marketcore.sources.twelvedata.adapter.load_dotenv"),
+        patch("marketcore.sources.twelvedata.adapter.load_secrets"),
         patch.dict("os.environ", {}, clear=True),
     ):
         with pytest.raises(MissingCredentials):
