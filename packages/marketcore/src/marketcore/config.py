@@ -144,6 +144,17 @@ KNOWN_KEYS = (
 )
 
 
+# Mail settings for run-failure alerts (marketcore.notify). Same names as the
+# Portfolio Dashboard's import notifier, so `migrate` picks them up from its .env.
+NOTIFY_SETTINGS = (
+    "IMAP_USER",
+    "IMAP_APP_PASSWORD",
+    "NOTIFY_TO",
+    "SMTP_HOST",
+    "SMTP_PORT",
+)
+
+
 def key_report() -> list[tuple[str, bool]]:
     """Which known keys are set (name, is_set). Never returns values."""
     load_secrets()
@@ -162,7 +173,8 @@ def _is_key_name(name: str) -> bool:
     return (
         name in KNOWN_KEYS
         or any(name in aliases for aliases in KEY_ALIASES.values())
-        or upper.endswith(("_API_KEY", "_TOKEN", "_SECRET"))
+        or name in NOTIFY_SETTINGS
+        or upper.endswith(("_API_KEY", "_TOKEN", "_SECRET", "_PASSWORD"))
     )
 
 
@@ -283,6 +295,10 @@ def check() -> int:
     print(f"cache dir: {cache_dir()}")
     for name, is_set in key_report():
         print(f"  {name}: {'set' if is_set else 'missing'}")
+    alerts = all(os.environ.get(n) for n in ("IMAP_USER", "IMAP_APP_PASSWORD"))
+    print(
+        f"failure alerts by mail: {'ready' if alerts else 'off (IMAP_USER, IMAP_APP_PASSWORD missing)'}"
+    )
     return 0 if loaded else 1
 
 
