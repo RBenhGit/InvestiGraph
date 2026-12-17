@@ -47,6 +47,12 @@ at mode 600.
 - `MARKETCORE_CACHE_DIR` in the same file points every tool at one shared cache.
 - `python -m marketcore.config` shows the file, its permissions, the cache directory and
   which keys are set. It never prints a value.
+- `python -m marketcore.config migrate APP/.env ...` copies API keys (names ending in
+  `_API_KEY`, `_TOKEN`, `_SECRET`, plus the known spellings) from app `.env` files into the
+  central file with mode 600. A key with different values in two files is not copied and is
+  reported as a conflict. It prints key names only and leaves the app files unchanged.
+- `python -m marketcore.config set TASE_DATAHUB_API_KEY` asks for one key with hidden input
+  and saves it in the central file.
 
 ## TASE Data Hub (index lists and members)
 

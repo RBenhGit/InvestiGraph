@@ -150,8 +150,128 @@ def key_report() -> list[tuple[str, bool]]:
     return [(name, bool(os.environ.get(name))) for name in KNOWN_KEYS]
 
 
-def main() -> int:
-    """`python -m marketcore.config`: show the central file and which keys are set."""
+def _canonical(name: str) -> str:
+    for canonical, aliases in KEY_ALIASES.items():
+        if name in aliases:
+            return canonical
+    return name
+
+
+def _is_key_name(name: str) -> bool:
+    upper = name.upper()
+    return (
+        name in KNOWN_KEYS
+        or any(name in aliases for aliases in KEY_ALIASES.values())
+        or upper.endswith(("_API_KEY", "_TOKEN", "_SECRET"))
+    )
+
+
+def _write_env(path: Path, values: dict[str, str]) -> None:
+    """Write NAME=value lines with mode 600, keeping other lines and their order."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.parent.chmod(0o700)
+    except OSError:
+        pass
+    lines = path.read_text().splitlines() if path.is_file() else []
+    remaining = dict(values)
+    out = []
+    for line in lines:
+        name = line.split("=", 1)[0].strip()
+        if name in remaining:
+            out.append(f"{name}={_quote(remaining.pop(name))}")
+        else:
+            out.append(line)
+    out.extend(f"{name}={_quote(value)}" for name, value in remaining.items())
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as handle:
+        handle.write("\n".join(out) + "\n")
+    path.chmod(0o600)
+
+
+def _quote(value: str) -> str:
+    if value and all(c.isalnum() or c in "-_.:/+=@" for c in value):
+        return value
+    return "'" + value.replace("'", "\\'") + "'"
+
+
+def migrate(sources: list[Path], target: Path | None = None) -> int:
+    """Copy API keys from app .env files into the central file. Prints names only.
+
+    A key whose value differs between files is NOT copied; it is reported as a
+    conflict for a person to settle. Keys already in the central file are kept.
+    The app .env files are not changed.
+    """
+    from dotenv import dotenv_values
+
+    target = target or env_file_path()
+    existing = dotenv_values(target) if target.is_file() else {}
+    found: dict[str, dict[str, Path]] = {}
+    for source in sources:
+        if not source.is_file():
+            print(f"skip (not found): {source}")
+            continue
+        for name, value in dotenv_values(source).items():
+            if value and _is_key_name(name):
+                found.setdefault(_canonical(name), {})[value] = source
+
+    to_write: dict[str, str] = {}
+    conflicts = 0
+    for name in sorted(found):
+        variants = found[name]
+        if existing.get(name):
+            print(f"  {name}: already in central file, kept")
+        elif len(variants) > 1:
+            files = ", ".join(str(p) for p in variants.values())
+            print(f"  {name}: CONFLICT, different values in {files}; not copied")
+            conflicts += 1
+        else:
+            to_write[name] = next(iter(variants))
+            print(f"  {name}: copied from {next(iter(variants.values()))}")
+    if to_write:
+        _write_env(target, to_write)
+    print(f"central file: {target} (mode 600), {len(to_write)} keys written")
+    return 1 if conflicts else 0
+
+
+def set_secret(name: str, target: Path | None = None) -> int:
+    """Prompt for one key without echo and save it in the central file."""
+    import getpass
+
+    value = getpass.getpass(f"{name} (input hidden): ").strip()
+    if not value:
+        print("nothing entered, file unchanged")
+        return 1
+    target = target or env_file_path()
+    _write_env(target, {name: value})
+    print(f"{name} saved in {target} (mode 600)")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m marketcore.config [check|migrate FILE...|set NAME]`.
+
+    check (default): show the central file, its permissions and which keys are set.
+    Nothing here ever prints a key's value.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="python -m marketcore.config")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("check")
+    mig = sub.add_parser("migrate", help="copy keys from app .env files")
+    mig.add_argument("files", nargs="+", type=Path)
+    setp = sub.add_parser("set", help="type one key in, hidden")
+    setp.add_argument("name")
+    args = parser.parse_args(argv if argv is not None else None)
+    if args.command == "migrate":
+        return migrate([f.expanduser() for f in args.files])
+    if args.command == "set":
+        return set_secret(args.name)
+    return check()
+
+
+def check() -> int:
     path = env_file_path()
     loaded = load_secrets()
     print(f"central secrets file: {path} ({'loaded' if loaded else 'NOT FOUND'})")
