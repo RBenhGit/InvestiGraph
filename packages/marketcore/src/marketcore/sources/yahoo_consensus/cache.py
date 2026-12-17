@@ -15,9 +15,9 @@ import os
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from marketcore.config import cache_dir as default_cache_dir
 from marketcore.sources.yahoo_consensus.models import AnalystConsensus
 
-_DEFAULT_CACHE_DIR = Path(".cache") / "investigraph" / "yahoo_consensus"
 _DEFAULT_TTL = timedelta(hours=24)
 
 
@@ -28,10 +28,14 @@ def _key(ticker: str, as_of: date) -> str:
 class AnalystConsensusCache:
     def __init__(
         self,
-        cache_dir: Path | str = _DEFAULT_CACHE_DIR,
+        cache_dir: Path | str | None = None,
         ttl: timedelta = _DEFAULT_TTL,
     ):
-        self._dir = Path(cache_dir)
+        self._dir = (
+            Path(cache_dir)
+            if cache_dir is not None
+            else default_cache_dir() / "yahoo_consensus"
+        )
         self._ttl = ttl
 
     def _path(self, ticker: str, as_of: date) -> Path:
